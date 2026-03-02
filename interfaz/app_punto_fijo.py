@@ -4,13 +4,14 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 import numpy as np
 
 from metodos import punto_fijo, verificar_convergencia, construir_cobweb
 from funciones import g_punto_fijo, g_prime_punto_fijo
 from utils import parse_float, parse_int, formato_numero
+from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
 
 
 class AppPuntoFijo(tk.Tk):
@@ -19,6 +20,9 @@ class AppPuntoFijo(tk.Tk):
         self.title("Punto Fijo - Crecimiento de Base de Datos (x = 0.5·cos(x) + 1.5)")
         self.geometry("1280x820")
         self.minsize(900, 650)
+
+        # Aplicar tema moderno azul/gris
+        aplicar_tema_moderno(self)
         self.tol = 1e-8
         self.max_iter = 500
         self.limite_div = 1e6
@@ -77,6 +81,8 @@ class AppPuntoFijo(tk.Tk):
         self.ax2 = fig.add_subplot(122)
         fig.tight_layout(pad=2.0)
         self.canvas = FigureCanvasTkAgg(fig, master=frame_graficas)
+        toolbar = NavigationToolbar2Tk(self.canvas, frame_graficas)
+        toolbar.update()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         frame_res = ttk.LabelFrame(self, text="Resultados finales", padding=10)
@@ -209,6 +215,7 @@ class AppPuntoFijo(tk.Tk):
             self.txt_resultado.insert(tk.END, f"Tiempo: {self.tiempo_ejec*1000:.4f} ms\n")
         self.txt_resultado.insert(tk.END, f"Mensaje: {self.mensaje}\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
     def _graficar_cobweb_comparar(self):
         self.ax1.clear()
@@ -275,3 +282,4 @@ class AppPuntoFijo(tk.Tk):
         if hasattr(self, "tiempo_ejec"):
             self.txt_resultado.insert(tk.END, f"\nTiempo total: {self.tiempo_ejec*1000:.4f} ms\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))

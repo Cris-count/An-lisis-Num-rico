@@ -4,12 +4,13 @@ import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
 from metodos import biseccion
 from funciones import T_cache, f_cache
 from utils import parse_float, parse_int, formato_numero
+from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
 
 
 class AppBiseccion(tk.Tk):
@@ -18,6 +19,9 @@ class AppBiseccion(tk.Tk):
         self.title("Método de Bisección - Factor de carga óptimo (caché)")
         self.geometry("1200x800")
         self.minsize(900, 600)
+
+        # Aplicar tema moderno azul/gris
+        aplicar_tema_moderno(self)
         self.a, self.b = 0.5, 2.5
         self.tol = 1e-6
         self.max_iter = 100
@@ -74,6 +78,8 @@ class AppBiseccion(tk.Tk):
         self.ax2 = fig.add_subplot(122)
         fig.tight_layout(pad=2.0)
         self.canvas = FigureCanvasTkAgg(fig, master=frame_graficas)
+        toolbar = NavigationToolbar2Tk(self.canvas, frame_graficas)
+        toolbar.update()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         frame_res = ttk.LabelFrame(self, text="Resultado e interpretación", padding=10)
@@ -196,3 +202,5 @@ class AppBiseccion(tk.Tk):
         texto += "Interpretación: λ es el factor de carga; el valor encontrado minimiza T(λ).\n"
         self.txt_resultado.insert(tk.END, texto)
         self.canvas.draw()
+        # Resalte breve al mostrar resultado (poca animación)
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))

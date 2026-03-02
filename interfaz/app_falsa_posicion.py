@@ -4,12 +4,13 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
 from metodos import biseccion, falsa_posicion
 from funciones import f_polinomio_cubico
 from utils import parse_float, parse_int, formato_numero
+from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
 
 
 class AppFalsaPosicion(tk.Tk):
@@ -18,6 +19,9 @@ class AppFalsaPosicion(tk.Tk):
         self.title("Bisección y Falsa Posición - f(x) = x³ - 6x² + 11x - 6.5")
         self.geometry("1200x800")
         self.minsize(900, 600)
+
+        # Aplicar tema moderno azul/gris
+        aplicar_tema_moderno(self)
         self.a, self.b = 2.0, 4.0
         self.tol = 1e-6
         self.max_iter = 100
@@ -81,6 +85,8 @@ class AppFalsaPosicion(tk.Tk):
         self.ax2 = fig.add_subplot(122)
         fig.tight_layout(pad=2.0)
         self.canvas = FigureCanvasTkAgg(fig, master=frame_graficas)
+        toolbar = NavigationToolbar2Tk(self.canvas, frame_graficas)
+        toolbar.update()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         frame_res = ttk.LabelFrame(self, text="Resultados finales", padding=10)
@@ -241,6 +247,7 @@ class AppFalsaPosicion(tk.Tk):
             self.txt_resultado.insert(tk.END, f"Tiempo: {self.tiempo_ejec*1000:.4f} ms\n")
         self.txt_resultado.insert(tk.END, f"Mensaje: {self.mensaje}\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
     def _actualizar_comparar(self):
         self.txt_resultado.delete(1.0, tk.END)
@@ -257,3 +264,4 @@ class AppFalsaPosicion(tk.Tk):
             texto += f"\nTiempo total: {self.tiempo_ejec*1000:.4f} ms\n"
         self.txt_resultado.insert(tk.END, texto)
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))

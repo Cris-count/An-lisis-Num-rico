@@ -4,13 +4,14 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 import numpy as np
 
 from metodos import secante, recta_secante, newton_raphson
 from funciones import f_secante_escalabilidad, f_prime_secante_escalabilidad
 from utils import parse_float, parse_int, formato_numero
+from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
 
 
 class AppSecante(tk.Tk):
@@ -19,6 +20,9 @@ class AppSecante(tk.Tk):
         self.title("Método de la Secante - Escalabilidad (P(x) = x·e^(-x/2) - 0.3 = 0)")
         self.geometry("1300x880")
         self.minsize(950, 650)
+
+        # Aplicar tema moderno azul/gris
+        aplicar_tema_moderno(self)
         self.tol = 1e-9
         self.max_iter = 100
         self.iteraciones = []
@@ -82,6 +86,8 @@ class AppSecante(tk.Tk):
         self.ax2 = fig.add_subplot(122)
         fig.tight_layout(pad=2.0)
         self.canvas = FigureCanvasTkAgg(fig, master=frame_graficas)
+        toolbar = NavigationToolbar2Tk(self.canvas, frame_graficas)
+        toolbar.update()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         frame_res = ttk.LabelFrame(self, text="Resultados finales", padding=10)
@@ -224,6 +230,7 @@ class AppSecante(tk.Tk):
         self.txt_resultado.insert(tk.END, f"Tiempo: {self.tiempo_secante*1000:.4f} ms\n")
         self.txt_resultado.insert(tk.END, f"Mensaje: {self.mensaje}\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
     def _actualizar_resultado_comparativo(self, x0, x1):
         self.txt_resultado.delete(1.0, tk.END)
@@ -240,6 +247,7 @@ class AppSecante(tk.Tk):
             texto += f"Raíz Newton ≈ {self.newton_raiz:.10f}\n"
         self.txt_resultado.insert(tk.END, texto)
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
 
 def _newton_con_eval(x0, f, f_prime, tol, max_iter):
