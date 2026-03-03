@@ -3,12 +3,13 @@
 import tkinter as tk
 from tkinter import ttk
 
-# Colores del tema
+# Colores del tema (para usar en animaciones y widgets)
 COLOR_FONDO = "#0f172a"
 COLOR_PANEL = "#1e293b"
 
 
-def _animar_resalte(widget, color_original, color_resalte, ms=120):
+def _animar_resalte(widget: tk.Misc, color_original: str, color_resalte: str, ms: int = 120) -> None:
+    """Animación sutil: un breve resalte de color y vuelta (pocas animaciones)."""
     try:
         if isinstance(widget, tk.Widget) and "bg" in widget.keys():
             widget.configure(bg=color_resalte)
@@ -17,16 +18,21 @@ def _animar_resalte(widget, color_original, color_resalte, ms=120):
         pass
 
 
-def animar_entrada_frame(frame, color_fondo="#0f172a"):
+def animar_entrada_frame(frame: tk.Misc, color_fondo: str = "#0f172a") -> None:
+    """Resalte suave al mostrar la ventana (una sola vez)."""
     _animar_resalte(frame, color_fondo, "#1e3a5f", 180)
 
 
-def animar_resultado(widget, color_fondo="#1e293b"):
+def animar_resultado(widget: tk.Misc, color_fondo: str = "#1e293b") -> None:
+    """Resalte breve en el área de resultado tras calcular."""
     _animar_resalte(widget, color_fondo, "#334155", 150)
 
 
-def aplicar_tema_moderno(root):
-    """Aplica tema con fondo azul oscuro a la ventana."""
+def aplicar_tema_moderno(root: tk.Misc) -> None:
+    """
+    Tema con fondo azul oscuro y contraste: paneles más claros, texto claro,
+    botones de acento y pocas animaciones.
+    """
     fondo = COLOR_FONDO
     panel = COLOR_PANEL
     texto = "#f1f5f9"

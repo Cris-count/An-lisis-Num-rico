@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import matplotlib
 matplotlib.use("TkAgg")
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 import numpy as np
 from matplotlib.lines import Line2D
@@ -12,6 +12,7 @@ from matplotlib.lines import Line2D
 from metodos import newton_raphson, secante, ecuacion_tangente
 from funciones import f_newton_concurrencia, f_prime_newton_concurrencia
 from utils import parse_float, parse_int, formato_numero
+from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
 
 
 class AppNewtonRaphson(tk.Tk):
@@ -20,6 +21,9 @@ class AppNewtonRaphson(tk.Tk):
         self.title("Newton-Raphson - Concurrencia (T(n) = n³ - 8n² + 20n - 16 = 0)")
         self.geometry("1280x860")
         self.minsize(900, 650)
+
+        # Aplicar tema moderno azul/gris
+        aplicar_tema_moderno(self)
         self.tol = 1e-10
         self.max_iter = 100
         self.iteraciones = []
@@ -80,6 +84,8 @@ class AppNewtonRaphson(tk.Tk):
         self.ax2 = fig.add_subplot(122)
         fig.tight_layout(pad=2.0)
         self.canvas = FigureCanvasTkAgg(fig, master=frame_graficas)
+        toolbar = NavigationToolbar2Tk(self.canvas, frame_graficas)
+        toolbar.update()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         frame_res = ttk.LabelFrame(self, text="Resultados finales", padding=10)
@@ -226,6 +232,7 @@ class AppNewtonRaphson(tk.Tk):
             self.txt_resultado.insert(tk.END, f"Tiempo: {self.tiempo_ejec*1000:.4f} ms\n")
         self.txt_resultado.insert(tk.END, f"Mensaje: {self.mensaje}\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
     def _graficar_tangentes_comparar(self):
         self.ax1.clear()
@@ -288,6 +295,7 @@ class AppNewtonRaphson(tk.Tk):
         if hasattr(self, "tiempo_ejec"):
             self.txt_resultado.insert(tk.END, f"\nTiempo total: {self.tiempo_ejec*1000:.4f} ms\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
 
     def _graficar_newton_vs_secante(self):
         self.ax2.clear()
@@ -318,3 +326,5 @@ class AppNewtonRaphson(tk.Tk):
             self.txt_resultado.insert(tk.END, f"Tiempo: {self.tiempo_ejec*1000:.4f} ms\n")
         self.txt_resultado.insert(tk.END, f"Mensaje Newton: {self.mensaje}\n")
         self.canvas.draw()
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))

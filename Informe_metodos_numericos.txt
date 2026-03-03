@@ -1,0 +1,295 @@
+  INFORME DEL PROYECTO: MÉTODOS NUMÉRICOS PARA ECUACIONES NO LINEALES
+
+1. INTRODUCCIÓN Y OBJETIVOS
+
+La presente investigación tiene como finalidad desarrollar, implementar y analizar distintos métodos numéricos para la solución de ecuaciones no lineales y otros problemas propios del análisis numérico. Dado que muchas ecuaciones de interés en física, ingeniería, informática y matemáticas aplicadas no admiten solución analítica cerrada, el uso de métodos numéricos se vuelve fundamental para aproximar sus soluciones con una precisión controlada.
+
+Los objetivos específicos del trabajo son:
+
+- Implementar computacionalmente varios métodos numéricos clásicos (bisección, falsa posición, punto fijo, Newton-Raphson y secante), garantizando que la implementación respete las formulaciones matemáticas correspondientes.
+- Aplicar cada método a un conjunto de ejercicios representativos, que incluyan funciones bien comportadas y también casos más desafiantes (cambios bruscos de pendiente, múltiples raíces, malas elecciones de aproximaciones iniciales, etc.).
+- Analizar el comportamiento de los métodos en términos de:
+  - velocidad de convergencia (número de iteraciones necesarias),
+  - precisión de la solución (error absoluto y relativo),
+  - estabilidad numérica y sensibilidad a los datos iniciales.
+- Realizar un análisis comparativo que permita evaluar las ventajas y desventajas de cada método frente a los demás, en diferentes tipos de problemas.
+- Extraer conclusiones y recomendaciones prácticas sobre qué método es más conveniente utilizar bajo determinadas condiciones (forma de la función, disponibilidad de derivadas, intervalo conocido de raíz, etc.).
+
+
+2. DESCRIPCIÓN DE CADA MÉTODO IMPLEMENTADO
+
+2.1. Método de Bisección
+
+El método de bisección es un procedimiento de búsqueda de raíces basado en el Teorema de Bolzano. Requiere un intervalo inicial [a, b] tal que f(a)·f(b) < 0, lo que garantiza la existencia al menos de una raíz en dicho intervalo si f es continua.
+
+Idea básica:
+- En cada iteración se toma el punto medio c = (a + b) / 2 y se evalúa f(c).
+- Si f(a)·f(c) < 0, la raíz queda en [a, c] y se reemplaza b ← c.
+- Si f(c)·f(b) < 0, la raíz queda en [c, b] y se reemplaza a ← c.
+
+Criterio de parada:
+- Se detiene cuando la longitud del intervalo |b - a| es menor que una tolerancia prefijada, o cuando |f(c)| es suficientemente pequeño.
+
+Ventajas:
+- Garantiza convergencia si se cumple la condición de cambio de signo.
+- Es simple de implementar y robusto.
+
+Desventajas:
+- Convergencia lenta (lineal).
+- Requiere conocer un intervalo inicial con cambio de signo.
+
+
+2.2. Método de Falsa Posición (Regla Falsa)
+
+El método de falsa posición es similar a la bisección, pero en vez de tomar el punto medio, utiliza la intersección de la recta secante con el eje x.
+
+Fórmula de iteración:
+Dado [a, b] con f(a)·f(b) < 0, se calcula
+  c = b - f(b) (b - a) / (f(b) - f(a))
+y se evalúa f(c).
+
+Al igual que en bisección, se mantiene siempre un intervalo con cambio de signo, eligiendo el subintervalo [a, c] o [c, b] según el signo.
+
+Ventajas:
+- Puede converger más rápido que la bisección en algunos casos, al usar información lineal de la función.
+
+Desventajas:
+- A veces la convergencia se estanca en uno de los extremos si el valor de la función se vuelve muy pequeño en un extremo y domina la secante.
+- La convergencia sigue siendo, en general, lineal.
+
+
+2.3. Método del Punto Fijo
+
+El método de punto fijo se basa en reescribir la ecuación f(x) = 0 en la forma
+  x = g(x)
+y luego definir la iteración:
+  x_{n+1} = g(x_n)
+
+Si g es contractiva en un intervalo (es decir, |g'(x)| < 1 en torno al punto fijo), entonces la sucesión {x_n} converge al punto fijo x* que satisface x* = g(x*).
+
+Ventajas:
+- Conceptualmente sencillo.
+- Permite estudiar condiciones de convergencia mediante la derivada de g.
+
+Desventajas:
+- Requiere encontrar una forma adecuada de g(x); no todas las transformaciones garantizan convergencia.
+- Puede divergir si |g'(x)| ≥ 1 cerca de la raíz.
+
+
+2.4. Método de Newton-Raphson
+
+El método de Newton-Raphson utiliza información de la derivada de la función para construir una sucesión de aproximaciones a la raíz, con convergencia normalmente cuadrática.
+
+Fórmula de iteración:
+  x_{n+1} = x_n - f(x_n) / f'(x_n)
+
+Se interpreta geométricamente como la intersección de la tangente en x_n con el eje x.
+
+Ventajas:
+- Convergencia muy rápida si la aproximación inicial está suficientemente cerca de la raíz y f'(x*) ≠ 0.
+- Muy utilizado en aplicaciones por su eficiencia.
+
+Desventajas:
+- Requiere calcular f'(x) (analíticamente o numéricamente).
+- Puede divergir o acercarse a raíces no deseadas si la aproximación inicial no es adecuada.
+- No es globalmente convergente: la convergencia no está garantizada desde cualquier punto inicial.
+
+
+2.5. Método de la Secante
+
+El método de la secante es una variante de Newton-Raphson que no necesita derivada explícita, ya que la sustituye por una aproximación mediante secantes.
+
+Fórmula de iteración (a partir de dos aproximaciones iniciales x_0, x_1):
+  x_{n+1} = x_n - f(x_n) (x_n - x_{n-1}) / (f(x_n) - f(x_{n-1}))
+
+Ventajas:
+- No requiere derivada analítica.
+- Suele converger más rápido que métodos lineales como bisección o falsa posición (orden de convergencia superlineal).
+
+Desventajas:
+- No mantiene necesariamente un intervalo de cambio de signo, por lo que la convergencia no está garantizada.
+- Puede fallar si f(x_n) - f(x_{n-1}) es muy pequeño.
+
+
+3. RESULTADOS DE CADA EJERCICIO (CON CAPTURAS DE PANTALLA)
+
+En esta sección se describen los resultados obtenidos por el programa en cada ejercicio. Las capturas de pantalla deben adjuntarse al informe (por ejemplo, como figuras), y aquí se comentan los aspectos más importantes observables en dichas imágenes.
+
+3.1. Ejercicio 1: Comparación de Bisección y Falsa Posición
+
+Planteamiento:
+- Ecuación: f(x) = x^3 - 6x^2 + 11x - 6.5 = 0.
+- Se busca una raíz en un intervalo donde la función cambia de signo.
+
+Métodos aplicados:
+- Bisección.
+- Falsa Posición.
+
+Parámetros de ejecución:
+- Tolerancia: ε = 10^{-6}.
+- Número máximo de iteraciones: N_max = 100.
+- Criterio de parada: |x_{n+1} - x_n| < ε y/o |f(x_n)| < ε.
+
+Descripción de resultados:
+- Método de Bisección:
+  - Raíz aproximada: x* ≈ (INDICAR VALOR QUE MUESTRA EL PROGRAMA).
+  - Número de iteraciones: n_b = (INDICAR).
+  - Error final estimado: |f(x*)| ≈ (INDICAR).
+  - En la captura de pantalla (Figura 1) se aprecia la tabla de iteraciones con los valores de a, b, c, f(c) y el error por iteración. Se observa cómo el intervalo se va reduciendo y cómo la solución se estabiliza alrededor de la raíz.
+
+- Método de Falsa Posición:
+  - Raíz aproximada: x* ≈ (INDICAR).
+  - Número de iteraciones: n_fp = (INDICAR).
+  - Error final estimado: |f(x*)| ≈ (INDICAR).
+  - En la captura (Figura 2) se observa la tabla de iteraciones con los puntos extremos del intervalo y el punto de intersección de la secante con el eje x. En general, se aprecia una convergencia algo más rápida que la bisección, aunque con un comportamiento que puede llegar a estancarse en uno de los extremos.
+
+
+3.2. Ejercicio 2: Método de Punto Fijo
+
+Planteamiento:
+- Ecuación reescrita en forma de punto fijo: x = g(x) = 0.5·cos(x) + 1.5.
+- Se analiza un problema de tipo crecimiento de base de datos, donde el equilibrio se modela mediante un punto fijo.
+
+Parámetros:
+- Aproximación inicial: x_0 = (INDICAR).
+- Tolerancia: ε = 10^{-6}.
+- Número máximo de iteraciones: N_max = 100.
+
+Resultados:
+- Solución aproximada: x* ≈ (INDICAR).
+- Número de iteraciones: n_pf = (INDICAR).
+- Error final: |x_{n+1} - x_n| ≈ (INDICAR).
+- En la captura de pantalla (Figura 3) se aprecia la tabla de iteraciones con los valores de x_n, g(x_n) y el error. Se observa que la sucesión converge de manera estable hacia el punto fijo, lo que confirma que la elección de g(x) es adecuada (|g'(x)| < 1 en el entorno de la solución).
+
+
+3.3. Ejercicio 3: Métodos de Newton-Raphson y Secante
+
+Planteamiento:
+- Ecuación del tipo T(n) = n^3 - 8n^2 + 20n - 16 = 0, asociada a un problema de concurrencia o rendimiento.
+- Adicionalmente, se considera P(x) = x·e^{(-x/2)} - 0.3 = 0 para un problema de escalabilidad.
+
+Métodos aplicados:
+- Newton-Raphson.
+- Secante (con comparación respecto a Newton-Raphson en el mismo problema).
+
+Parámetros generales:
+- Tolerancia: ε = 10^{-6}.
+- Número máximo de iteraciones: N_max = 100.
+
+Resultados para Newton-Raphson:
+- Aproximación inicial: x_0 = (INDICAR).
+- Raíz aproximada: x* ≈ (INDICAR).
+- Número de iteraciones: n_NR = (INDICAR).
+- Error final: |f(x*)| ≈ (INDICAR).
+- En la captura (Figura 4) se muestra el historial de iteraciones con x_n, f(x_n), f'(x_n) y el error entre iteraciones. La gráfica correspondiente ilustra cómo las rectas tangentes se aproximan rápidamente a la raíz, evidenciando la convergencia cuadrática cerca de la solución.
+
+Resultados para la Secante:
+- Aproximaciones iniciales: x_0 = (INDICAR), x_1 = (INDICAR).
+- Raíz aproximada: x* ≈ (INDICAR).
+- Número de iteraciones: n_s = (INDICAR).
+- Error final: |f(x*)| ≈ (INDICAR).
+- En la captura (Figura 5) se ve la evolución de las secantes y la tabla de iteraciones con x_{n-1}, x_n, x_{n+1}, f(x_n) y el error. Se observa que, aunque no utiliza derivada explícita, el método de la secante logra una convergencia rápida, en muchos casos comparable a la de Newton-Raphson.
+
+
+4. ANÁLISIS COMPARATIVO DE LOS MÉTODOS
+
+4.1. Velocidad de convergencia
+
+Al comparar los métodos sobre los mismos problemas, se observa el siguiente comportamiento general:
+
+- Newton-Raphson y Secante:
+  - Requieren menos iteraciones para alcanzar la misma tolerancia que Bisección y Falsa Posición, especialmente cuando la aproximación inicial es adecuada.
+  - Presentan una disminución del error muy rápida cerca de la raíz (convergencia cuadrática para Newton-Raphson y superlineal para la secante).
+
+- Bisección y Falsa Posición:
+  - Reducen el error de forma sistemática, pero más lentamente (convergencia lineal).
+  - Son adecuados cuando la prioridad es asegurar la convergencia más que la rapidez.
+
+4.2. Robustez y garantía de convergencia
+
+- Bisección y Falsa Posición:
+  - Son los métodos más robustos, ya que solo exigen un intervalo [a, b] con cambio de signo y continuidad de f en dicho intervalo.
+  - Garantizan la existencia de una raíz en ese intervalo y, por tanto, convergen hacia alguna raíz.
+
+- Newton-Raphson y Secante:
+  - Son muy sensibles a la elección de las aproximaciones iniciales.
+  - Pueden divergir, oscilar o converger hacia una raíz diferente de la deseada si las condiciones iniciales no son buenas o si la función tiene derivadas problemáticas (cambios bruscos, derivada casi nula, etc.).
+
+4.3. Requisitos de información
+
+- Bisección y Falsa Posición:
+  - Solo requieren evaluaciones de la función f(x).
+  - Es necesario conocer un intervalo donde exista un cambio de signo.
+
+- Newton-Raphson:
+  - Requiere el cálculo de la derivada f'(x), ya sea de forma analítica o mediante aproximaciones numéricas.
+  - Esto puede aumentar la complejidad y el costo computacional.
+
+- Secante:
+  - No requiere derivada explícita.
+  - Necesita dos aproximaciones iniciales, pero después genera automáticamente las siguientes.
+
+4.4. Observaciones a partir de las tablas y capturas
+
+Las tablas y capturas de pantalla del programa permiten visualizar:
+
+- Cómo disminuye el error por iteración.
+- La forma en que se mueven las aproximaciones x_n (monótonas u oscilantes).
+- Los intervalos que se van cerrando (en Bisección y Falsa Posición).
+- El efecto de las tangentes y secantes acercándose a la raíz (en Newton-Raphson y Secante).
+
+En algunos casos se observa que:
+
+- Bisección y Falsa Posición convergen siempre, pero requieren más pasos.
+- Newton-Raphson llega en pocas iteraciones, pero si se elige mal x_0, la secuencia puede alejarse rápidamente.
+- La Secante ofrece un compromiso razonable entre robustez y rapidez cuando no se dispone de f'(x).
+
+
+5. CONCLUSIONES Y RECOMENDACIONES
+
+5.1. Conclusiones generales
+
+- Los métodos numéricos implementados permiten aproximar soluciones de ecuaciones no lineales con gran precisión, siempre que se respeten sus condiciones teóricas de aplicación.
+- Se confirma el compromiso clásico entre robustez y eficiencia: los métodos más rápidos (Newton-Raphson y Secante) suelen ser menos robustos ante malas condiciones iniciales, mientras que los métodos basados en intervalos (Bisección y Falsa Posición) son más seguros pero más lentos.
+- El programa desarrollado, con interfaz gráfica, resulta una herramienta útil tanto para la docencia como para la experimentación, ya que permite observar de forma clara las iteraciones, los errores y el comportamiento gráfico de los métodos.
+
+5.2. Conclusiones específicas por método
+
+- Bisección:
+  - Es el método más seguro cuando se dispone de un intervalo [a, b] con cambio de signo.
+  - Aunque es lento, su simplicidad y garantía de convergencia lo hacen muy adecuado para validar resultados o como primer método a aplicar.
+
+- Falsa Posición:
+  - Ofrece en muchos casos una convergencia algo más rápida que la bisección.
+  - Puede experimentar estancamiento en uno de los extremos del intervalo, por lo que conviene monitorizar el número de iteraciones.
+
+- Punto Fijo:
+  - Es útil para estudiar estabilidad y existencia de puntos de equilibrio.
+  - Su éxito depende críticamente de la elección de g(x); una mala elección puede llevar a divergencia.
+
+- Newton-Raphson:
+  - Es el método más eficiente cuando se dispone de una buena aproximación inicial y la derivada no presenta problemas.
+  - Logra errores muy pequeños en pocas iteraciones (convergencia cuadrática).
+
+- Secante:
+  - Es una buena alternativa a Newton-Raphson cuando no se desea o no se puede calcular la derivada.
+  - Ofrece un buen equilibrio entre coste computacional y velocidad de convergencia.
+
+5.3. Recomendaciones prácticas
+
+- Elección del método:
+  - Cuando se conoce un intervalo de cambio de signo y se prioriza la seguridad de convergencia: utilizar Bisección (o Falsa Posición).
+  - Cuando se dispone de una buena aproximación inicial y es fácil calcular la derivada: preferir Newton-Raphson.
+  - Cuando la derivada no está disponible o es costosa de obtener: emplear el método de la Secante.
+
+- Uso del programa:
+  - Ajustar adecuadamente la tolerancia y el número máximo de iteraciones, evitando tolerancias excesivamente exigentes que aumenten el tiempo de cómputo sin aportar beneficio práctico.
+  - Revisar la gráfica de la función y el comportamiento de los valores iniciales antes de seleccionar el método y los parámetros.
+  - Utilizar las tablas y capturas de pantalla para interpretar los resultados numéricos y relacionarlos con la teoría de convergencia.
+
+5.4. Trabajos futuros
+
+- Extender la implementación a otros problemas de análisis numérico, como sistemas de ecuaciones no lineales, interpolación, integración numérica y ecuaciones diferenciales ordinarias.
+- Incorporar herramientas de visualización más avanzadas (por ejemplo, animaciones de las iteraciones sobre la gráfica de la función).
+- Añadir módulos de análisis automático del orden de convergencia, que estimen este orden a partir de los datos obtenidos en las iteraciones.
+
