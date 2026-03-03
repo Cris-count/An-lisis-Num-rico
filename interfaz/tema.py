@@ -1,4 +1,4 @@
-"""Tema visual 3D con fondo azul oscuro y alto contraste."""
+"""Tema visual con fondo azul oscuro y alto contraste para la GUI."""
 
 import tkinter as tk
 from tkinter import ttk
@@ -33,18 +33,16 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
     Tema con fondo azul oscuro y contraste: paneles más claros, texto claro,
     botones de acento y pocas animaciones.
     """
-    # Paleta azul oscuro con buen contraste
-    fondo = "#0f172a"           # azul muy oscuro (fondo principal)
-    panel = "#1e293b"           # azul oscuro (paneles/cards)
-    panel_sombra = "#0c1222"    # borde sombra
-    texto = "#f1f5f9"           # blanco grisáceo (texto principal)
-    texto_muted = "#94a3b8"     # gris claro (secundario)
-    borde = "#334155"           # borde visible sobre oscuro
+    fondo = COLOR_FONDO
+    panel = COLOR_PANEL
+    texto = "#f1f5f9"
+    texto_muted = "#94a3b8"
+    borde = "#334155"
     borde_oscuro = "#475569"
-    acento = "#3b82f6"          # azul brillante (botones)
-    acento_oscuro = "#1d4ed8"   # azul más oscuro (pressed/sombra)
-    acento_hover = "#60a5fa"    # azul claro (hover)
-    acento_suave = "#1e3a5f"    # para focus
+    acento = "#3b82f6"
+    acento_oscuro = "#1d4ed8"
+    acento_hover = "#60a5fa"
+    acento_suave = "#1e3a5f"
 
     try:
         root.configure(bg=fondo)
@@ -59,16 +57,12 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
 
     try:
         root.option_add("*Font", "{Segoe UI} 10")
-        # Áreas de texto (ScrolledText) con fondo y texto acorde al tema oscuro
         root.option_add("*Text.Background", panel)
         root.option_add("*Text.Foreground", texto)
     except tk.TclError:
         pass
 
-    # --- Frames ---
     style.configure("TFrame", background=fondo)
-
-    # --- Labelframes: cards sobre fondo oscuro ---
     style.configure(
         "TLabelframe",
         background=panel,
@@ -82,14 +76,8 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
         foreground=texto_muted,
         font=("Segoe UI", 9, "bold"),
     )
-
-    # --- Etiquetas: texto claro sobre oscuro ---
     style.configure("TLabel", background=fondo, foreground=texto)
-
-    # --- Separadores ---
     style.configure("TSeparator", background=borde)
-
-    # --- Entradas: campo oscuro, texto claro ---
     style.configure(
         "TEntry",
         fieldbackground=panel,
@@ -99,8 +87,6 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
         relief="solid",
         borderwidth=2,
     )
-
-    # --- Botones: acento brillante ---
     style.configure(
         "TButton",
         background=acento,
@@ -124,8 +110,6 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
         ],
         foreground=[("disabled", texto_muted)],
     )
-
-    # --- Treeview: filas oscuras, texto claro ---
     style.configure(
         "Treeview",
         background=panel,
@@ -143,8 +127,6 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
         borderwidth=1,
         font=("Segoe UI", 9, "bold"),
     )
-
-    # --- Scrollbars ---
     style.configure(
         "Vertical.TScrollbar",
         background=borde_oscuro,
@@ -152,7 +134,4 @@ def aplicar_tema_moderno(root: tk.Misc) -> None:
         troughcolor=fondo,
         arrowcolor=texto,
     )
-
-    # --- PanedWindow ---
     style.configure("TPanedwindow", background=fondo)
-
