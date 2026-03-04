@@ -12,17 +12,18 @@ from metodos import secante, recta_secante, newton_raphson
 from funciones import f_secante_escalabilidad, f_prime_secante_escalabilidad
 from utils import parse_float, parse_int, formato_numero
 from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
+from .exportar import exportar_treeview_a_csv
+from .preferencias import bienvenida_ya_mostrada, marcar_bienvenida_mostrada
 
 
-class AppSecante(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Método de la Secante - Escalabilidad (P(x) = x·e^(-x/2) - 0.3 = 0)")
-        self.geometry("1300x880")
-        self.minsize(950, 650)
-
-        # Aplicar tema moderno azul/gris
-        aplicar_tema_moderno(self)
+class AppSecante(ttk.Frame):
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        if isinstance(parent, (tk.Tk, tk.Toplevel)):
+            aplicar_tema_moderno(parent)
+            parent.title("Método de la Secante - Escalabilidad (P(x) = x·e^(-x/2) - 0.3 = 0)")
+            parent.geometry("1300x880")
+            parent.minsize(950, 650)
         self.tol = 1e-9
         self.max_iter = 100
         self.iteraciones = []
@@ -36,6 +37,16 @@ class AppSecante(tk.Tk):
         self.tiempo_secante = 0.0
         self.tiempo_newton = 0.0
         self._crear_widgets()
+        self.after(100, self._mostrar_bienvenida)
+
+    def _mostrar_bienvenida(self):
+        if not bienvenida_ya_mostrada("secante"):
+            messagebox.showinfo(
+                "Método de la Secante",
+                "P(x) = x·e^(-x/2) - 0.3 = 0 (escalabilidad).\n\n"
+                "Ingresa x₀, x₁ y parámetros. Puedes comparar con Newton-Raphson.",
+            )
+            marcar_bienvenida_mostrada("secante")
 
     def _crear_widgets(self):
         frame_entrada = ttk.LabelFrame(self, text="Panel de entrada", padding=10)
@@ -63,6 +74,7 @@ class AppSecante(tk.Tk):
         fila2.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(fila2, text="Calcular", command=self.calcular_secante).pack(side=tk.LEFT, padx=15)
         ttk.Button(fila2, text="Limpiar", command=self.limpiar).pack(side=tk.LEFT, padx=5)
+        ttk.Button(fila2, text="Exportar CSV", command=lambda: exportar_treeview_a_csv(self.tree, "secante_iteraciones")).pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Secante vs Newton", command=self.comparar_newton).pack(side=tk.LEFT, padx=5)
 
         paned = ttk.PanedWindow(self, orient=tk.VERTICAL)
@@ -248,6 +260,16 @@ class AppSecante(tk.Tk):
         self.txt_resultado.insert(tk.END, texto)
         self.canvas.draw()
         self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Método de la Secante - Escalabilidad")
+    root.geometry("1300x880")
+    root.minsize(950, 650)
+    aplicar_tema_moderno(root)
+    AppSecante(root).pack(fill=tk.BOTH, expand=True)
+    root.mainloop()
 
 
 def _newton_con_eval(x0, f, f_prime, tol, max_iter):

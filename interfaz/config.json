@@ -1,0 +1,8 @@
+{
+  "tema": "claro",
+  "bienvenida_mostrada": {
+    "biseccion": true,
+    "falsa_posicion": true,
+    "newton": true
+  }
+}

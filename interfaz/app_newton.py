@@ -13,17 +13,18 @@ from metodos import newton_raphson, secante, ecuacion_tangente
 from funciones import f_newton_concurrencia, f_prime_newton_concurrencia
 from utils import parse_float, parse_int, formato_numero
 from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
+from .exportar import exportar_treeview_a_csv
+from .preferencias import bienvenida_ya_mostrada, marcar_bienvenida_mostrada
 
 
-class AppNewtonRaphson(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Newton-Raphson - Concurrencia (T(n) = n³ - 8n² + 20n - 16 = 0)")
-        self.geometry("1280x860")
-        self.minsize(900, 650)
-
-        # Aplicar tema moderno azul/gris
-        aplicar_tema_moderno(self)
+class AppNewtonRaphson(ttk.Frame):
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        if isinstance(parent, (tk.Tk, tk.Toplevel)):
+            aplicar_tema_moderno(parent)
+            parent.title("Newton-Raphson - Concurrencia (T(n) = n³ - 8n² + 20n - 16 = 0)")
+            parent.geometry("1280x860")
+            parent.minsize(900, 650)
         self.tol = 1e-10
         self.max_iter = 100
         self.iteraciones = []
@@ -34,6 +35,16 @@ class AppNewtonRaphson(tk.Tk):
         self.secante_iters = []
         self.secante_raiz = None
         self._crear_widgets()
+        self.after(100, self._mostrar_bienvenida)
+
+    def _mostrar_bienvenida(self):
+        if not bienvenida_ya_mostrada("newton"):
+            messagebox.showinfo(
+                "Newton-Raphson",
+                "Método de Newton-Raphson para T(n) = n³ - 8n² + 20n - 16 = 0.\n\n"
+                "Elige n₀ y opciones. Puedes comparar con Secante.",
+            )
+            marcar_bienvenida_mostrada("newton")
 
     def _crear_widgets(self):
         frame_entrada = ttk.LabelFrame(self, text="Panel de entrada", padding=10)
@@ -60,6 +71,7 @@ class AppNewtonRaphson(tk.Tk):
             ttk.Radiobutton(fila2, text=str(x0), variable=self.x0_var, value=str(x0)).pack(side=tk.LEFT, padx=4)
         ttk.Button(fila2, text="Calcular", command=self.calcular).pack(side=tk.LEFT, padx=15)
         ttk.Button(fila2, text="Limpiar", command=self.limpiar).pack(side=tk.LEFT, padx=5)
+        ttk.Button(fila2, text="Exportar CSV", command=lambda: exportar_treeview_a_csv(self.tree, "newton_iteraciones")).pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Comparar todos n₀", command=self.comparar_todos).pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Newton vs Secante", command=self.comparar_secante).pack(side=tk.LEFT, padx=5)
 
@@ -327,4 +339,13 @@ class AppNewtonRaphson(tk.Tk):
         self.txt_resultado.insert(tk.END, f"Mensaje Newton: {self.mensaje}\n")
         self.canvas.draw()
         self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
-        self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Newton-Raphson - Concurrencia")
+    root.geometry("1280x860")
+    root.minsize(900, 650)
+    aplicar_tema_moderno(root)
+    AppNewtonRaphson(root).pack(fill=tk.BOTH, expand=True)
+    root.mainloop()

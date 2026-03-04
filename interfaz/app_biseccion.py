@@ -11,17 +11,18 @@ from metodos import biseccion
 from funciones import T_cache, f_cache
 from utils import parse_float, parse_int, formato_numero
 from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
+from .exportar import exportar_treeview_a_csv
+from .preferencias import bienvenida_ya_mostrada, marcar_bienvenida_mostrada
 
 
-class AppBiseccion(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Método de Bisección - Factor de carga óptimo (caché)")
-        self.geometry("1200x800")
-        self.minsize(900, 600)
-
-        # Aplicar tema moderno azul/gris
-        aplicar_tema_moderno(self)
+class AppBiseccion(ttk.Frame):
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        if isinstance(parent, (tk.Tk, tk.Toplevel)):
+            aplicar_tema_moderno(parent)
+            parent.title("Método de Bisección - Factor de carga óptimo (caché)")
+            parent.geometry("1200x800")
+            parent.minsize(900, 600)
         self.a, self.b = 0.5, 2.5
         self.tol = 1e-6
         self.max_iter = 100
@@ -29,6 +30,17 @@ class AppBiseccion(tk.Tk):
         self.lambda_opt = None
         self.mensaje = ""
         self._crear_widgets()
+        self.after(100, self._mostrar_bienvenida)
+
+    def _mostrar_bienvenida(self):
+        if not bienvenida_ya_mostrada("biseccion"):
+            messagebox.showinfo(
+                "Bisección",
+                "Aquí puedes calcular el factor de carga óptimo en caché.\n\n"
+                "Ingresa el intervalo [a, b], tolerancia y máx. iteraciones, luego pulsa Calcular.\n"
+                "Verás la tabla de iteraciones y las gráficas.",
+            )
+            marcar_bienvenida_mostrada("biseccion")
 
     def _crear_widgets(self):
         frame_entrada = ttk.LabelFrame(self, text="Panel de entrada", padding=10)
@@ -56,6 +68,7 @@ class AppBiseccion(tk.Tk):
         fila2.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(fila2, text="Calcular", command=self.calcular).pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Limpiar", command=self.limpiar).pack(side=tk.LEFT, padx=5)
+        ttk.Button(fila2, text="Exportar CSV", command=lambda: exportar_treeview_a_csv(self.tree, "biseccion_iteraciones")).pack(side=tk.LEFT, padx=5)
 
         paned = ttk.PanedWindow(self, orient=tk.VERTICAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
@@ -204,3 +217,13 @@ class AppBiseccion(tk.Tk):
         self.canvas.draw()
         # Resalte breve al mostrar resultado (poca animación)
         self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Método de Bisección - Factor de carga óptimo (caché)")
+    root.geometry("1200x800")
+    root.minsize(900, 600)
+    aplicar_tema_moderno(root)
+    AppBiseccion(root).pack(fill=tk.BOTH, expand=True)
+    root.mainloop()

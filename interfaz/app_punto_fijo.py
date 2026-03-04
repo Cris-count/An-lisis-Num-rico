@@ -12,17 +12,18 @@ from metodos import punto_fijo, verificar_convergencia, construir_cobweb
 from funciones import g_punto_fijo, g_prime_punto_fijo
 from utils import parse_float, parse_int, formato_numero
 from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
+from .exportar import exportar_treeview_a_csv
+from .preferencias import bienvenida_ya_mostrada, marcar_bienvenida_mostrada
 
 
-class AppPuntoFijo(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Punto Fijo - Crecimiento de Base de Datos (x = 0.5·cos(x) + 1.5)")
-        self.geometry("1280x820")
-        self.minsize(900, 650)
-
-        # Aplicar tema moderno azul/gris
-        aplicar_tema_moderno(self)
+class AppPuntoFijo(ttk.Frame):
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        if isinstance(parent, (tk.Tk, tk.Toplevel)):
+            aplicar_tema_moderno(parent)
+            parent.title("Punto Fijo - Crecimiento de Base de Datos (x = 0.5·cos(x) + 1.5)")
+            parent.geometry("1280x820")
+            parent.minsize(900, 650)
         self.tol = 1e-8
         self.max_iter = 500
         self.limite_div = 1e6
@@ -32,6 +33,16 @@ class AppPuntoFijo(tk.Tk):
         self.valores_iniciales = [0.5, 1.0, 1.5, 2.0]
         self.resultados_multiples = []
         self._crear_widgets()
+        self.after(100, self._mostrar_bienvenida)
+
+    def _mostrar_bienvenida(self):
+        if not bienvenida_ya_mostrada("punto_fijo"):
+            messagebox.showinfo(
+                "Punto Fijo",
+                "Método de punto fijo para x = g(x) = 0.5·cos(x) + 1.5.\n\n"
+                "Elige x₀, tolerancia y máx. iter. Puedes comparar varios x₀.",
+            )
+            marcar_bienvenida_mostrada("punto_fijo")
 
     def _crear_widgets(self):
         frame_entrada = ttk.LabelFrame(self, text="Panel de entrada", padding=10)
@@ -58,6 +69,7 @@ class AppPuntoFijo(tk.Tk):
             ttk.Radiobutton(fila2, text=str(x0), variable=self.x0_var, value=str(x0)).pack(side=tk.LEFT, padx=4)
         ttk.Button(fila2, text="Calcular", command=self.calcular).pack(side=tk.LEFT, padx=15)
         ttk.Button(fila2, text="Limpiar", command=self.limpiar).pack(side=tk.LEFT, padx=5)
+        ttk.Button(fila2, text="Exportar CSV", command=lambda: exportar_treeview_a_csv(self.tree, "punto_fijo_iteraciones")).pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Comparar todos x₀", command=self.comparar_todos).pack(side=tk.LEFT, padx=5)
 
         paned = ttk.PanedWindow(self, orient=tk.VERTICAL)
@@ -283,3 +295,13 @@ class AppPuntoFijo(tk.Tk):
             self.txt_resultado.insert(tk.END, f"\nTiempo total: {self.tiempo_ejec*1000:.4f} ms\n")
         self.canvas.draw()
         self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Punto Fijo - Crecimiento de Base de Datos")
+    root.geometry("1280x820")
+    root.minsize(900, 650)
+    aplicar_tema_moderno(root)
+    AppPuntoFijo(root).pack(fill=tk.BOTH, expand=True)
+    root.mainloop()

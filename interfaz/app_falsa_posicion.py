@@ -11,17 +11,18 @@ from metodos import biseccion, falsa_posicion
 from funciones import f_polinomio_cubico
 from utils import parse_float, parse_int, formato_numero
 from .tema import aplicar_tema_moderno, animar_resultado, COLOR_PANEL
+from .exportar import exportar_treeview_a_csv
+from .preferencias import bienvenida_ya_mostrada, marcar_bienvenida_mostrada
 
 
-class AppFalsaPosicion(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Bisección y Falsa Posición - f(x) = x³ - 6x² + 11x - 6.5")
-        self.geometry("1200x800")
-        self.minsize(900, 600)
-
-        # Aplicar tema moderno azul/gris
-        aplicar_tema_moderno(self)
+class AppFalsaPosicion(ttk.Frame):
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        if isinstance(parent, (tk.Tk, tk.Toplevel)):
+            aplicar_tema_moderno(parent)
+            parent.title("Bisección y Falsa Posición - f(x) = x³ - 6x² + 11x - 6.5")
+            parent.geometry("1200x800")
+            parent.minsize(900, 600)
         self.a, self.b = 2.0, 4.0
         self.tol = 1e-6
         self.max_iter = 100
@@ -32,6 +33,16 @@ class AppFalsaPosicion(tk.Tk):
         self.iter_fp = []
         self.raiz_bis = self.raiz_fp = None
         self._crear_widgets()
+        self.after(100, self._mostrar_bienvenida)
+
+    def _mostrar_bienvenida(self):
+        if not bienvenida_ya_mostrada("falsa_posicion"):
+            messagebox.showinfo(
+                "Bisección y Falsa Posición",
+                "Compara Bisección y Falsa Posición sobre f(x) = x³ - 6x² + 11x - 6.5.\n\n"
+                "Elige un método o «Comparar ambos» y pulsa Calcular.",
+            )
+            marcar_bienvenida_mostrada("falsa_posicion")
 
     def _crear_widgets(self):
         frame_entrada = ttk.LabelFrame(self, text="Panel de entrada", padding=10)
@@ -63,6 +74,7 @@ class AppFalsaPosicion(tk.Tk):
         ttk.Radiobutton(fila2, text="Comparar ambos", variable=self.metodo_var, value="comparar").pack(side=tk.LEFT, padx=5)
         ttk.Button(fila2, text="Calcular", command=self.calcular).pack(side=tk.LEFT, padx=15)
         ttk.Button(fila2, text="Limpiar", command=self.limpiar).pack(side=tk.LEFT, padx=5)
+        ttk.Button(fila2, text="Exportar CSV", command=lambda: exportar_treeview_a_csv(self.tree, "falsa_posicion_iteraciones")).pack(side=tk.LEFT, padx=5)
 
         paned = ttk.PanedWindow(self, orient=tk.VERTICAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
@@ -265,3 +277,13 @@ class AppFalsaPosicion(tk.Tk):
         self.txt_resultado.insert(tk.END, texto)
         self.canvas.draw()
         self.after(50, lambda: animar_resultado(self.txt_resultado, COLOR_PANEL))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Bisección y Falsa Posición - f(x) = x³ - 6x² + 11x - 6.5")
+    root.geometry("1200x800")
+    root.minsize(900, 600)
+    aplicar_tema_moderno(root)
+    AppFalsaPosicion(root).pack(fill=tk.BOTH, expand=True)
+    root.mainloop()
