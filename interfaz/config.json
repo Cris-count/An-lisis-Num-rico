@@ -3,6 +3,8 @@
   "bienvenida_mostrada": {
     "biseccion": true,
     "falsa_posicion": true,
-    "newton": true
+    "newton": true,
+    "punto_fijo": true,
+    "secante": true
   }
 }
